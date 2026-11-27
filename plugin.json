@@ -1,0 +1,19 @@
+{
+    "id": "protonPass",
+    "name": "Proton Pass",
+    "description": "Search Proton Pass logins in the launcher and copy the username, password or OTP code (via pass-cli)",
+    "version": "1.0.0",
+    "author": "Ulther Ego",
+    "icon": "key",
+    "type": "launcher",
+    "capabilities": ["launcher"],
+    "dependencies": ["pass-cli", "jq", "wl-clipboard", "util-linux"],
+    "trigger": "pp",
+    "component": "./ProtonPassLauncher.qml",
+    "settings": "./ProtonPassSettings.qml",
+    "requires_dms": ">=2.0.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

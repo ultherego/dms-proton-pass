@@ -1,0 +1,101 @@
+{
+  "Clear clipboard after": {
+    "Clear clipboard after": "Wyczyść schowek po"
+  },
+  "Copied passwords and OTP codes are removed from the clipboard after this time, unless something else was copied meanwhile": {
+    "Copied passwords and OTP codes are removed from the clipboard after this time, unless something else was copied meanwhile": "Skopiowane hasła i kody OTP są usuwane ze schowka po tym czasie, chyba że w międzyczasie skopiowano coś innego"
+  },
+  "Copy failed": {
+    "Copy failed": "Nie udało się skopiować"
+  },
+  "Copy OTP": {
+    "Copy OTP": "Kopiuj OTP"
+  },
+  "Copy password": {
+    "Copy password": "Kopiuj hasło"
+  },
+  "Copy username": {
+    "Copy username": "Kopiuj login"
+  },
+  "Failed to parse item list: %1": {
+    "Failed to parse item list: %1": "Nie udało się odczytać listy: %1"
+  },
+  "Field is empty: %1": {
+    "Field is empty: %1": "Pole jest puste: %1"
+  },
+  "Loading Proton Pass vaults…": {
+    "Loading Proton Pass vaults…": "Wczytywanie sejfów Proton Pass…"
+  },
+  "Lock failed": {
+    "Lock failed": "Nie udało się zablokować"
+  },
+  "Lock now": {
+    "Lock now": "Zablokuj teraz"
+  },
+  "No logins found": {
+    "No logins found": "Brak loginów"
+  },
+  "OTP code copied": {
+    "OTP code copied": "Skopiowano kod OTP"
+  },
+  "pass-cli failed": {
+    "pass-cli failed": "pass-cli zakończył się błędem"
+  },
+  "pass-cli is fetching items": {
+    "pass-cli is fetching items": "pass-cli pobiera listę"
+  },
+  "pass-cli: not logged in? Run: pass-cli login": {
+    "pass-cli: not logged in? Run: pass-cli login": "pass-cli: brak logowania? Uruchom: pass-cli login"
+  },
+  "Password copied": {
+    "Password copied": "Skopiowano hasło"
+  },
+  "Press Enter and type your lock code to unlock": {
+    "Press Enter and type your lock code to unlock": "Enter – wpisz kod blokady, aby odblokować"
+  },
+  "Press Enter to refresh": {
+    "Press Enter to refresh": "Enter odświeża listę"
+  },
+  "Proton Pass": {
+    "Proton Pass": "Proton Pass"
+  },
+  "Proton Pass: error": {
+    "Proton Pass: error": "Proton Pass: błąd"
+  },
+  "Proton Pass: session locked": {
+    "Proton Pass: session locked": "Proton Pass: sesja zablokowana"
+  },
+  "Refresh list": {
+    "Refresh list": "Odśwież listę"
+  },
+  "Search your Proton Pass logins from the launcher and copy the username, password or OTP code. Requires pass-cli to be installed and logged in (pass-cli login).": {
+    "Search your Proton Pass logins from the launcher and copy the username, password or OTP code. Requires pass-cli to be installed and logged in (pass-cli login).": "Wyszukuj loginy Proton Pass w launcherze i kopiuj nazwę użytkownika, hasło lub kod OTP. Wymaga zainstalowanego i zalogowanego pass-cli (pass-cli login)."
+  },
+  "Session lock code": {
+    "Session lock code": "Kod blokady sesji"
+  },
+  "Session locked": {
+    "Session locked": "Sesja zablokowana"
+  },
+  "Session unlocked": {
+    "Session unlocked": "Sesja odblokowana"
+  },
+  "Text typed in the launcher to show Proton Pass items": {
+    "Text typed in the launcher to show Proton Pass items": "Tekst wpisywany w launcherze, aby pokazać wpisy Proton Pass"
+  },
+  "Trigger": {
+    "Trigger": "Wyzwalacz"
+  },
+  "Unlock cancelled": {
+    "Unlock cancelled": "Anulowano odblokowanie"
+  },
+  "Unlock failed": {
+    "Unlock failed": "Nie udało się odblokować"
+  },
+  "Unlock failed: %1": {
+    "Unlock failed: %1": "Nie udało się odblokować: %1"
+  },
+  "Username copied": {
+    "Username copied": "Skopiowano login"
+  }
+}
