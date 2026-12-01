@@ -1,4 +1,7 @@
 {
+  "Checking Proton Pass session…": {
+    "Checking Proton Pass session…": "Sprawdzanie sesji Proton Pass…"
+  },
   "Clear clipboard after": {
     "Clear clipboard after": "Wyczyść schowek po"
   },
@@ -23,6 +26,9 @@
   "Field is empty: %1": {
     "Field is empty: %1": "Pole jest puste: %1"
   },
+  "How long the plugin's notifications stay on screen; 0 uses the DMS notification settings": {
+    "How long the plugin's notifications stay on screen; 0 uses the DMS notification settings": "Jak długo powiadomienia wtyczki są widoczne; 0 = ustawienia powiadomień DMS"
+  },
   "Loading Proton Pass vaults…": {
     "Loading Proton Pass vaults…": "Wczytywanie sejfów Proton Pass…"
   },
@@ -35,11 +41,17 @@
   "No logins found": {
     "No logins found": "Brak loginów"
   },
+  "Notification time": {
+    "Notification time": "Czas powiadomień"
+  },
   "OTP code copied": {
     "OTP code copied": "Skopiowano kod OTP"
   },
   "pass-cli failed": {
     "pass-cli failed": "pass-cli zakończył się błędem"
+  },
+  "pass-cli is checking the session": {
+    "pass-cli is checking the session": "pass-cli sprawdza sesję"
   },
   "pass-cli is fetching items": {
     "pass-cli is fetching items": "pass-cli pobiera listę"

@@ -41,4 +41,15 @@ PluginSettings {
         unit: "s"
         startIcon: "timer"
     }
+
+    SliderSetting {
+        settingKey: "notifyTime"
+        label: I18n.trFor("protonPass", "Notification time")
+        description: I18n.trFor("protonPass", "How long the plugin's notifications stay on screen; 0 uses the DMS notification settings")
+        defaultValue: 1
+        minimum: 0
+        maximum: 10
+        unit: "s"
+        startIcon: "notifications"
+    }
 }

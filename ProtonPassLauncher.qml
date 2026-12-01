@@ -21,6 +21,12 @@ Item {
     property bool locked: false
     property double loadedAt: 0
     readonly property int refreshMs: 5 * 60 * 1000
+    // The session can be locked outside the plugin (pass-cli in a terminal, idle
+    // timeout). DMS has no "launcher opened" hook, so the cached list is shown
+    // only if the session was confirmed in the last verifyMs; otherwise it is
+    // checked again first.
+    property double verifiedAt: 0
+    readonly property int verifyMs: 10 * 1000
     readonly property string helper: Qt.resolvedUrl("ppass.sh").toString().replace(/^file:\/\//, "")
 
     Component.onCompleted: {
@@ -41,6 +47,7 @@ Item {
         const cmd = ["dms", "notify", "-a", "Proton Pass", "-e"];
         if (icon)
             cmd.push("-i", icon);
+        cmd.push("-t", String(currentNotifyMs()));
         if (critical)
             cmd.push("-u", "critical");
         cmd.push(summary);
@@ -82,11 +89,39 @@ Item {
                     root.entries = JSON.parse(listOut.text);
                     root.errorText = "";
                     root.loadedAt = Date.now();
+                    root.verifiedAt = root.loadedAt;
                 } catch (e) {
                     root.errorText = root.tr("Failed to parse item list: %1").arg(e);
                 }
             } else {
                 root.errorText = (listErr.text || root.tr("pass-cli failed")).trim();
+            }
+            root.notifyLauncher();
+        }
+    }
+
+    function forgetEntries() {
+        entries = [];
+        locked = true;
+        loadedAt = 0;
+        verifiedAt = 0;
+    }
+
+    Process {
+        id: checkProc
+        command: [root.helper, "check"]
+        stderr: StdioCollector {
+            id: checkErr
+        }
+        onExited: code => {
+            if (code === 0) {
+                root.verifiedAt = Date.now();
+            } else if (code === 3) {
+                root.forgetEntries();
+            } else {
+                root.entries = [];
+                root.loadedAt = 0;
+                root.errorText = (checkErr.text || root.tr("pass-cli failed")).trim();
             }
             root.notifyLauncher();
         }
@@ -120,12 +155,8 @@ Item {
     function runSession(mode) {
         if (sessionProc.running)
             return;
-        if (mode === "lock") {
-            // Forget titles/usernames as soon as the session is locked.
-            entries = [];
-            locked = true;
-            loadedAt = 0;
-        }
+        if (mode === "lock")
+            forgetEntries(); // Forget titles/usernames as soon as the session is locked.
         sessionProc.mode = mode;
         sessionProc.command = ["sh", "-c", 'sleep 0.3; exec "$0" "$1"', root.helper, mode];
         sessionProc.running = true;
@@ -152,6 +183,18 @@ Item {
                     action: "refresh",
                     categories: ["Proton Pass"]
                 }];
+
+        if (entries.length > 0 && Date.now() - verifiedAt > verifyMs) {
+            if (!checkProc.running && !loading)
+                checkProc.running = true;
+            return [{
+                    name: root.tr("Checking Proton Pass session…"),
+                    icon: "material:hourglass_empty",
+                    comment: root.tr("pass-cli is checking the session"),
+                    action: "refresh",
+                    categories: ["Proton Pass"]
+                }];
+        }
 
         if (entries.length === 0)
             return [{
@@ -190,6 +233,16 @@ Item {
                 }));
     }
 
+    // Notification time in ms for `dms notify -t` (setting in seconds, 0..10;
+    // 0 = -1, the DMS default). Read on every notification, so a change applies at once.
+    function currentNotifyMs() {
+        const v = pluginService ? Number(pluginService.loadPluginData(pluginId, "notifyTime", 1)) : 1;
+        if (isNaN(v))
+            return 1000;
+        const s = Math.max(0, Math.min(10, Math.round(v)));
+        return s === 0 ? -1 : s * 1000;
+    }
+
     // Read at copy time, so a change in the settings applies at once.
     function currentClearAfter() {
         const v = pluginService ? Number(pluginService.loadPluginData(pluginId, "clearAfter", clearAfter)) : clearAfter;
@@ -205,12 +258,29 @@ Item {
             totp: tr("OTP code copied")
         };
         // Arguments are passed positionally, never interpolated into the script.
-        Quickshell.execDetached(["sh", "-c",
-            'err=$(mktemp); trap \'rm -f "$err"\' EXIT;'
-            + ' if PPASS_CLEAR_AFTER="$7" "$0" copy "$1" "$2" "$3" 2>"$err";'
-            + ' then dms notify -a "Proton Pass" -e -i dialog-password "$4" "$5";'
-            + ' else dms notify -a "Proton Pass" -e -u critical "$6" "$(cat "$err")"; fi',
-            root.helper, item.share, item.iid, field, copied[field], item.title, tr("Copy failed"), String(currentClearAfter())]);
+        // A process (not execDetached) so a failed copy can drop the cached list.
+        const proc = copyComponent.createObject(root, {
+            command: ["sh", "-c",
+                'err=$(mktemp); trap \'rm -f "$err"\' EXIT;'
+                + ' if PPASS_CLEAR_AFTER="$7" "$0" copy "$1" "$2" "$3" 2>"$err";'
+                + ' then dms notify -a "Proton Pass" -e -t "$8" -i dialog-password "$4" "$5";'
+                + ' else dms notify -a "Proton Pass" -e -t "$8" -u critical "$6" "$(cat "$err")"; exit 1; fi',
+                root.helper, item.share, item.iid, field, copied[field], item.title, tr("Copy failed"), String(currentClearAfter()), String(currentNotifyMs())]
+        });
+        proc.running = true;
+    }
+
+    Component {
+        id: copyComponent
+        Process {
+            onExited: code => {
+                // The copy may have failed on a lock (or a cancelled unlock):
+                // check the session again before showing the list next time.
+                if (code !== 0)
+                    root.verifiedAt = 0;
+                destroy();
+            }
+        }
     }
 
     function executeItem(item) {
@@ -222,6 +292,7 @@ Item {
         }
         if (item.action === "refresh") {
             loadedAt = 0;
+            verifiedAt = 0;
             errorText = "";
             refresh();
             return;

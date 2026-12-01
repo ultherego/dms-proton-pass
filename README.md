@@ -45,6 +45,8 @@ Then open the launcher and type `pp`.
 
 - **Trigger**: the text that activates the plugin in the launcher (default `pp`).
 - **Clear clipboard after**: how long copied passwords and OTP codes stay in the clipboard (10 to 300 s).
+- **Notification time**: how long the plugin's notifications stay on screen (0 to 10 s, default 1 s; 0 uses the DMS
+  notification settings).
 
 ## Session lock
 
@@ -65,6 +67,7 @@ The QML component calls `ppass.sh`, a small helper script:
 | `ppass.sh list` | JSON list of logins without secrets; exit code 3 when the session is locked |
 | `ppass.sh copy SHARE_ID ITEM_ID user\|password\|totp` | Copies one field; prompts for the lock code if needed |
 | `ppass.sh unlock` | Prompts for the lock code and unlocks the session |
+| `ppass.sh check` | Exit code 0 if the session works, 3 if it is locked; no output |
 | `ppass.sh lock` | Locks the session |
 
 ## Translations
@@ -75,3 +78,11 @@ the helper script read them. To add a language, copy `translations/pl.json` and 
 ## License
 
 [MIT](LICENSE)
+
+## Locked session handling
+
+A session can be locked outside the plugin (`pass-cli session lock`, idle timeout), and DMS gives launcher plugins
+no "opened" hook. The cached list is therefore shown only if the session was confirmed in the last 10 seconds;
+otherwise `ppass.sh check` runs first (`pass-cli vault list`, output discarded — `pass-cli info` is not used because it
+keeps working on a locked session). Exit code 3 drops the cached list and shows the unlock entry. A failed copy also
+forces a new check.

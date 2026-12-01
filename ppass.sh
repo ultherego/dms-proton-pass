@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Helper for the DMS Proton Pass launcher plugin.
 #   ppass.sh list                         -> JSON list of logins (no secrets); exit 3 if session locked
+#   ppass.sh check                        -> exit 0 if the session works, 3 if locked (prints nothing)
 #   ppass.sh copy SHARE_ID ITEM_ID FIELD  -> copy user|password|totp (asks for lock code if locked)
 #   ppass.sh unlock                       -> ask for lock code and unlock the session
 #   ppass.sh lock                         -> lock the session now
@@ -116,6 +117,12 @@ list() {
             | sort_by(.title | ascii_downcase)'
 }
 
+# One authenticated API call that returns no item data: `pass-cli info` does
+# not reach the API state and keeps working while the session is locked.
+check() {
+    PPASS_NO_PROMPT=1 pp vault list --output json >/dev/null
+}
+
 copy() {
     local share=$1 id=$2 field=$3 value
     case "$field" in
@@ -156,8 +163,9 @@ copy() {
 
 case "${1:-}" in
     list) list ;;
+    check) check ;;
     copy) [[ $# -eq 4 ]] || die "usage: $0 copy SHARE_ID ITEM_ID FIELD"; copy "$2" "$3" "$4" ;;
     unlock) unlock ;;
     lock) pass-cli session lock ;;
-    *) die "usage: $0 list | copy SHARE_ID ITEM_ID FIELD | unlock | lock" ;;
+    *) die "usage: $0 list | check | copy SHARE_ID ITEM_ID FIELD | unlock | lock" ;;
 esac
