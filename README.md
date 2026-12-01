@@ -75,10 +75,6 @@ The QML component calls `ppass.sh`, a small helper script:
 Translations live in `translations/<locale>.json` in the DMS plugin translation format. Both the QML component and
 the helper script read them. To add a language, copy `translations/pl.json` and translate the values.
 
-## License
-
-[MIT](LICENSE)
-
 ## Locked session handling
 
 A session can be locked outside the plugin (`pass-cli session lock`, idle timeout), and DMS gives launcher plugins
@@ -86,3 +82,7 @@ no "opened" hook. The cached list is therefore shown only if the session was con
 otherwise `ppass.sh check` runs first (`pass-cli vault list`, output discarded — `pass-cli info` is not used because it
 keeps working on a locked session). Exit code 3 drops the cached list and shows the unlock entry. A failed copy also
 forces a new check.
+
+## License
+
+[MIT](LICENSE)
