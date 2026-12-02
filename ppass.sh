@@ -91,7 +91,7 @@ list() {
             # --show-secrets is required: without it pass-cli returns only ids,
             # titles and dates (no username, websites or TOTP flag). Passwords
             # exist only inside the jq filters below and never reach stdout.
-            PPASS_NO_PROMPT=1 pp item list --share-id "$share" --filter-type login \
+            PPASS_NO_PROMPT=1 pp item list --share-id="$share" --filter-type login \
                 --filter-state active --output json --show-secrets |
                 jq -c --arg vault "$vname" '
                     .items[] | (.content.content.Login // {}) as $l | {
@@ -127,16 +127,16 @@ copy() {
     local share=$1 id=$2 field=$3 value
     case "$field" in
         user)
-            value=$(pp item view --share-id "$share" --item-id "$id" --output json |
+            value=$(pp item view --share-id="$share" --item-id="$id" --output json |
                 jq -r '.item.content.content.Login as $l
                        | if ($l.username // "") != "" then $l.username else ($l.email // "") end') ;;
         password)
-            value=$(pp item view --share-id "$share" --item-id "$id" --output json |
+            value=$(pp item view --share-id="$share" --item-id="$id" --output json |
                 jq -r '.item.content.content.Login.password // ""') ;;
         totp)
             # Only a code of 6-8 digits is taken: never an otpauth:// address,
             # which would carry the 2FA secret itself.
-            value=$(pp item totp --share-id "$share" --item-id "$id" --output json |
+            value=$(pp item totp --share-id="$share" --item-id="$id" --output json |
                 jq -r '[.. | strings | select(test("^[0-9]{6,8}$"))] | first // ""') ;;
         *) die "unknown field: $field" ;;
     esac

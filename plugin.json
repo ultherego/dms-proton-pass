@@ -2,7 +2,7 @@
     "id": "protonPass",
     "name": "Proton Pass",
     "description": "Search Proton Pass logins in the launcher and copy the username, password or OTP code (via pass-cli)",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "author": "Ulther Ego",
     "icon": "key",
     "type": "launcher",
